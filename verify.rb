@@ -13,7 +13,7 @@ class ChinaListVerify
         whitelist_file: "ns-whitelist.txt",
         blacklist_file: "ns-blacklist.txt",
         cdnlist_file: "cdn-testlist.txt",
-        chnroutes_file: "/usr/share/china_ip_list.txt"
+        chnroutes_file: "/usr/share/china-operator-ip/china.txt"
     )
         @dns = dns
         @whitelist = load_list whitelist_file
