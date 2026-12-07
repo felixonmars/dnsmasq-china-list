@@ -7,6 +7,29 @@ require 'public_suffix'
 require 'resolv'
 require 'set'
 
+class ChinaListDNS < Resolv::DNS
+    class NXDomainConfig < Resolv::DNS::Config
+        def resolv(name)
+            nxdomain = nil
+            super do |*query|
+                nxdomain = nil
+                yield(*query)
+            rescue NXDomain => error
+                nxdomain = error
+                raise
+            end
+            raise nxdomain if nxdomain
+        end
+    end
+
+    private_constant :NXDomainConfig
+
+    def initialize(config)
+        super
+        @config = NXDomainConfig.new(config)
+    end
+end
+
 class ChinaListVerify
     def initialize(
         dns=nil,
@@ -56,18 +79,12 @@ class ChinaListVerify
         return false
     end
 
-    def resolve(domain, rdtype="A", server: nil, with_glue: false)
+    def resolve(domain, rdtype="A", server: nil, with_glue: false, detect_nxdomain: false)
         rdtype = Kernel.const_get("Resolv::DNS::Resource::IN::#{rdtype}")
-        if !server
-            if !@dns
-                resolver = Resolv::DNS.new
-            else
-                resolver = Resolv::DNS.new(nameserver: @dns)
-            end
-        else
-            server = [server] unless server.is_a? Array
-            resolver = Resolv::DNS.new(nameserver: server)
-        end
+        server ||= @dns
+        config = { nameserver: Array(server) } if server
+        resolver_class = detect_nxdomain ? ChinaListDNS : Resolv::DNS
+        resolver = resolver_class.new(config)
         begin
             if !with_glue
                 return resolver.getresources(domain, rdtype)
@@ -87,7 +104,9 @@ class ChinaListVerify
                 }
                 return result, glue
             end
-        rescue Exception => e
+        rescue StandardError => error
+            raise if detect_nxdomain && error.is_a?(Resolv::DNS::Config::NXDomain)
+
             if !with_glue
                 return []
             else
@@ -135,12 +154,18 @@ class ChinaListVerify
             yield nil, "Invalid domain #{domain}"
             return nil
         end
-        response, glue = self.resolve(
-            domain + ".",
-            'NS',
-            server: tld_ns,
-            with_glue: true
-        )
+        begin
+            response, glue = self.resolve(
+                domain + ".",
+                'NS',
+                server: tld_ns,
+                with_glue: true,
+                detect_nxdomain: !tld_ns.empty?
+            )
+        rescue Resolv::DNS::Config::NXDomain
+            nxdomain = true
+            response, glue = [], []
+        end
         response.each do |rdata|
             begin
                 nameserver = rdata.name.to_s
@@ -196,6 +221,15 @@ class ChinaListVerify
                     yield true, "CDN List matched and verified #{result} for domain #{domain}" if block_given?
                     return true if result
                 end
+            end
+        end
+
+        if nxdomain
+            begin
+                self.resolve(domain + ".", 'A', detect_nxdomain: true)
+            rescue Resolv::DNS::Config::NXDomain
+                yield false, "NXDOMAIN found for domain #{domain}" if block_given?
+                return false
             end
         end
 
