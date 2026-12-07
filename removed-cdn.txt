@@ -414,6 +414,7 @@ test.gbugs-qa.chromium.org
 thinkcloud.lenovo.com
 tiles.xbox.com
 titlestorage.xboxlive.com
+tokyo.skypixel.com
 toolbarqueries.google.com
 tools.deploy.akamai.com
 tools.gss.akamai.com
