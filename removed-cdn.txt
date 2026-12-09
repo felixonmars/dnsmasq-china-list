@@ -413,6 +413,7 @@ tcl.com.ru
 techstop.corp.google.com
 test.bugs-qa.chromium.org
 test.gbugs-qa.chromium.org
+test.qi.lenovo.com
 thinkcloud.lenovo.com
 tiles.xbox.com
 titlestorage.xboxlive.com
