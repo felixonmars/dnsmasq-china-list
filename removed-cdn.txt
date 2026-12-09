@@ -405,6 +405,7 @@ supportcenter.corp.google.com
 support.lenovo.com
 sup-ssh-relay2.corp.google.com
 sup-ssh-relay.corp.google.com
+surface.download.prss.microsoft.com
 swupdl.adobe.com
 synapse3ui-common-dev.razerzone.com
 synapse-x-assets-dev.razerzone.com
