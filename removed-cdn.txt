@@ -282,6 +282,7 @@ momentum.akamai.com
 monitoring.qatp1.net
 monitoring.qcpp1.net
 monitoring.qpdp1.net
+msdn.download.prss.microsoft.com
 msgr.dlservice.microsoft.com
 msgruser.dlservice.microsoft.com
 msg.xboxlive.com
