@@ -303,6 +303,7 @@ orig-download.msi.com
 orig-liveupdate.msi.com
 owner-api.teslamotors.com
 pancake.cdn-apple.com.akadns.net
+partner.cdnetworks.com
 partner.globalsign.com
 p.cdn.persaas.dell.com
 pcsupport.lenovo.com
